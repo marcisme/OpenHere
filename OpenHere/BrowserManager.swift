@@ -75,7 +75,7 @@ class BrowserManager {
     }
 
     func setTargetBrowser(index: Int) {
-        defaults.targetBrowserBundleIdentifier = Array(supportedBrowsers.keys)[index]
+        defaults.targetBrowserBundleIdentifier = browserDescriptions[index].bundleIdentifier
     }
 
     func openURL(url: String) {
