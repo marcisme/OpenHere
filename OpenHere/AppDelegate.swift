@@ -8,7 +8,7 @@
 
 import Cocoa
 
-@NSApplicationMain
+@main
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBOutlet weak var window: NSWindow!
@@ -49,7 +49,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.makeKeyAndOrderFront(self)
     }
 
-    private func add(browser: BrowserDescription, toPopUpButton: NSPopUpButton) {
+    @MainActor private func add(browser: BrowserDescription, toPopUpButton: NSPopUpButton) {
         let image = browser.image
         let height = browserPopUpButton.fittingSize.height
         image.size = NSSize(width: height, height: height)
@@ -63,17 +63,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @IBAction func browserPopUpButtonChanged(button: NSPopUpButton) {
+    @MainActor @IBAction func browserPopUpButtonChanged(button: NSPopUpButton) {
         setTargetBrowserToSelectedBrowser()
     }
 
-    @IBAction func setDefaultBrowser(_ sender: NSButton) {
+    @MainActor @IBAction func setDefaultBrowser(_ sender: NSButton) {
         setDefaultBrowserButton.isEnabled = false
         browserManager.setDefaultBrowser()
         setTargetBrowserToSelectedBrowser()
     }
 
-    private func setTargetBrowserToSelectedBrowser() {
+    @MainActor private func setTargetBrowserToSelectedBrowser() {
         browserManager.setTargetBrowser(index: browserPopUpButton.indexOfSelectedItem)
     }
 

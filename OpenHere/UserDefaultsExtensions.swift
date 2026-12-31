@@ -18,12 +18,6 @@ extension UserDefaults {
         static let activationDelayInterval = "activationDelayInterval"
     }
 
-    private static let defaultValues: [String: Any] = [
-        Keys.activateInNewWindow: true,
-        Keys.activateInExistingWindow: false,
-        Keys.activationDelayInterval: 10
-    ]
-
     var activateInNewWindow: Bool {
         return bool(forKey: Keys.activateInNewWindow)
     }
@@ -63,7 +57,11 @@ extension UserDefaults {
     }
 
     func registerDefaultVales() {
-        register(defaults: type(of: self).defaultValues)
+        register(defaults: [
+            Keys.activateInNewWindow: true,
+            Keys.activateInExistingWindow: false,
+            Keys.activationDelayInterval: 10
+        ])
     }
     
 }

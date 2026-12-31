@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+@preconcurrency import ApplicationServices
 
 struct BrowserDescription {
     let bundleIdentifier: String

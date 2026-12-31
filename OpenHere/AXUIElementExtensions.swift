@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import ApplicationServices
 
 extension AXUIElement {
     var hasWindowInCurrentSpace: Bool {

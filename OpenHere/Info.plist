@@ -51,7 +51,7 @@
 	<string>NSApplication</string>
 	<key>SUFeedURL</key>
 	<string>https://raw.githubusercontent.com/marcisme/OpenHere/master/appcast.xml</string>
-	<key>SUPublicDSAKeyFile</key>
-	<string>sparkle_dsa_pub.pem</string>
+	<key>SUPublicEDKey</key>
+	<string>jclAL+D0nXRT4cZMzlUuMuFVAyuS3fA8hh7ba0MVJkE=</string>
 </dict>
 </plist>
