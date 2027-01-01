@@ -35,18 +35,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         browserManager.browserDescriptions.forEach { browser in
             add(browser: browser, toPopUpButton: browserPopUpButton)
         }
-        if !browserManager.isAccessibilityEnabled {
-            waitForAccessibility()
+        updateAccessibilityBanner()
+        // Keep checking: the permission can be granted or expire while the window is open, and it depends on the browser.
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateAccessibilityBanner() }
         }
     }
 
     private var accessibilityBanner: AccessibilityBanner?
     private var replacedTopConstraints: [NSLayoutConstraint] = []
 
-    // shows a banner above the controls until the user turns on Accessibility, checking once per second
-    private func waitForAccessibility() {
+    private func updateAccessibilityBanner() {
+        let isGranted = browserManager.isAccessibilityEnabled(forBrowserAt: browserPopUpButton.indexOfSelectedItem)
+        let browserName = (browserPopUpButton.titleOfSelectedItem ?? "your browser").replacingOccurrences(of: ".app", with: "")
+        if let banner = accessibilityBanner {
+            guard !banner.isGranted else { return }
+            isGranted ? accessibilityGranted() : banner.showInstructions(browserName: browserName)
+        } else if !isGranted {
+            showAccessibilityBanner(browserName: browserName)
+        }
+    }
+
+    // shows a banner above the controls until OpenHere may access the selected browser
+    private func showAccessibilityBanner(browserName: String) {
         let contentView = window.contentView!
-        let banner = AccessibilityBanner(target: self, action: #selector(openAccessibilitySettings))
+        let banner = AccessibilityBanner(browserName: browserName, target: self, action: #selector(openAccessibilitySettings))
         banner.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(banner)
 
@@ -62,21 +75,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             ($0.firstItem as! NSView).topAnchor.constraint(equalTo: banner.bottomAnchor, constant: 20)
         })
         accessibilityBanner = banner
-        setControlsEnabled(false)
+        updateDefaultBrowserButton()
         fitWindowToContent()
-
-        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
-            let granted = MainActor.assumeIsolated { self?.browserManager.isAccessibilityEnabled == true }
-            guard granted else { return }
-            timer.invalidate()
-            MainActor.assumeIsolated { self?.accessibilityGranted() }
-        }
+        // macOS may not activate OpenHere, for example right after a link was opened. Show the banner anyway.
+        window.orderFrontRegardless()
     }
 
     private func accessibilityGranted() {
         accessibilityBanner?.showGranted()
         fitWindowToContent()
-        setControlsEnabled(true)
+        updateDefaultBrowserButton()
         NSApp.activate(ignoringOtherApps: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             guard let self = self else { return }
@@ -87,9 +95,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func setControlsEnabled(_ enabled: Bool) {
-        browserPopUpButton.isEnabled = enabled
-        setDefaultBrowserButton.isEnabled = enabled && !browserManager.isDefaultBrowser
+    private func updateDefaultBrowserButton() {
+        let isWaiting = accessibilityBanner.map { !$0.isGranted } ?? false
+        setDefaultBrowserButton.isEnabled = !isWaiting && !browserManager.isDefaultBrowser
     }
 
     private func fitWindowToContent() {
@@ -102,7 +110,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openAccessibilitySettings() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+        NSWorkspace.shared.open(AccessibilityPermission.settingsURL)
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -130,6 +138,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBAction func browserPopUpButtonChanged(button: NSPopUpButton) {
         setTargetBrowserToSelectedBrowser()
+        updateAccessibilityBanner()
     }
 
     @IBAction func setDefaultBrowser(_ sender: NSButton) {
@@ -146,7 +155,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         isOpeningURL = true
         if let urlAsString = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue {
             browserManager.openURL(url: urlAsString)
-            guard browserManager.isAccessibilityEnabled else {
+            guard browserManager.isAccessibilityEnabledForTargetBrowser else {
                 // without Accessibility every link opens in a new window: stay open and show the banner
                 isOpeningURL = false
                 return
@@ -160,10 +169,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 final class AccessibilityBanner: NSBox {
 
     private let icon = NSImageView()
-    private let titleLabel = NSTextField(labelWithString: "Accessibility permission needed")
+    private let titleLabel = NSTextField(labelWithString: "Permission needed")
+    private let message = NSTextField(wrappingLabelWithString: "")
     private let details = NSStackView()
+    private(set) var isGranted = false
 
-    init(target: AnyObject, action: Selector) {
+    init(browserName: String, target: AnyObject, action: Selector) {
         super.init(frame: .zero)
         boxType = .custom
         titlePosition = .noTitle
@@ -178,7 +189,7 @@ final class AccessibilityBanner: NSBox {
         titleLabel.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
 
         let smallFont = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        let message = NSTextField(wrappingLabelWithString: "OpenHere uses Accessibility to find browser windows in the current Space. Turn on OpenHere in System Settings › Privacy & Security › Accessibility. If OpenHere is not in the list, click + and add it from Applications.")
+        showInstructions(browserName: browserName)
         message.font = smallFont
         message.textColor = .secondaryLabelColor
         message.preferredMaxLayoutWidth = 350
@@ -222,10 +233,15 @@ final class AccessibilityBanner: NSBox {
         fatalError("init(coder:) has not been implemented")
     }
 
+    func showInstructions(browserName: String) {
+        message.stringValue = AccessibilityPermission.instructions(browserName: browserName)
+    }
+
     func showGranted() {
+        isGranted = true
         icon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
         icon.contentTintColor = .systemGreen
-        titleLabel.stringValue = "Accessibility permission is on"
+        titleLabel.stringValue = "Permission is on"
         details.isHidden = true
         fillColor = NSColor.systemGreen.withAlphaComponent(0.15)
     }

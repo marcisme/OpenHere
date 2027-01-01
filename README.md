@@ -24,13 +24,13 @@ browser. Browser interaction uses the AppleScript scripting bridge.
   [release](https://github.com/marcisme/OpenHere/releases)
 * Open the disk image
 * Drag `OpenHere` into your `Applications` folder
-* Launch `OpenHere`
+* Launch `OpenHere`. It shows a banner until it has the permission it needs
 * Open `System Settings` > `Privacy & Security` > `System & App Protection
   Override`, click `+` and choose `OpenHere.app`. It only needs to control the
   browser you want links opened with, so select that browser and set it to
   always allow. (Before macOS 27.3, enable `OpenHere.app` in the list under
   `Accessibility` or `Device Control and Data Access` instead.)
-* Launch `OpenHere` again
+* Go back to `OpenHere`. The banner turns green and goes away
 * Select the browser you want links opened with
 * Click the `Set OpenHere as Default Browser` button
 * Click `Use OpenHere`
@@ -40,6 +40,8 @@ You can check for updates via the `OpenHere` > `Check for Updates...` menu item.
 
 ## Building
 
+You need Xcode 27.3 or later.
+
 * Create `Config/Local.xcconfig` with your own Apple development team:
   `DEVELOPMENT_TEAM = XXXXXXXXXX`
 * Open `OpenHere.xcodeproj` in Xcode and build the `OpenHere` scheme
@@ -48,6 +50,27 @@ You can check for updates via the `OpenHere` > `Check for Updates...` menu item.
 
 Sign the app before granting access. macOS ties the permission to the code
 signature, so an unsigned build can lose it with every rebuild.
+
+## Testing
+
+Run the unit tests in Xcode with `Product` > `Test`, or in Terminal:
+
+```
+xcodebuild test -project OpenHere.xcodeproj -scheme OpenHere -destination 'platform=macOS'
+```
+
+They need no development team and do not open a browser. Permissions, Spaces and
+real browsers have to be checked by hand. For each browser you use:
+
+1. Without the permission, launch `OpenHere`: the banner names the right pane in
+   System Settings. Grant the permission: the banner goes away.
+2. With no browser window in the current Space, open a link: it opens in a new
+   window in this Space.
+3. With a browser window in the current Space, open a link: it opens in a new
+   tab of that window.
+4. Quit the browser and open a link: the browser launches and shows the link.
+5. Allow only one browser, then select another one in `OpenHere`: the banner
+   comes back.
 
 ## Features
 
@@ -81,8 +104,8 @@ Currents versions of the following should work.
 `OpenHere` does not and will never log anything about the URLs that it opens.
 
 You can walk through the entire execution path from where the [link open event
-is handled](/OpenHere/AppDelegate.swift#L80-L86), to the [general
-browser handling](/OpenHere/BrowserManager.swift#L81-L96), to the
+is handled](/OpenHere/AppDelegate.swift#L154-L165), to the [general
+browser handling](/OpenHere/BrowserManager.swift#L108-L124), to the
 browser-specific handling for [Chrome](/OpenHere/Browsers/Chrome.m),
 [Safari](/OpenHere/Browsers/Safari.m) and [Safari Technology
 Preview](/OpenHere/Browsers/SafariTechnologyPreview.m).

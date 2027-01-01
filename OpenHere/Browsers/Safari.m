@@ -66,10 +66,26 @@
 }
 
 - (void)openURLWithLaunchServices:(NSString*) url {
-    NSURL* nsurl = [NSURL URLWithString:url];
-    if (!nsurl || ![[NSWorkspace sharedWorkspace] openURLs:@[nsurl] withAppBundleIdentifier:self.bundleIdentifier options:NSWorkspaceLaunchDefault additionalEventParamDescriptor:nil launchIdentifiers:nil]) {
+    NSWorkspace* workspace = [NSWorkspace sharedWorkspace];
+    NSURL* applicationURL = [workspace URLForApplicationWithBundleIdentifier:self.bundleIdentifier];
+    NSURL* urlToOpen = [NSURL URLWithString:url];
+    if (!applicationURL || !urlToOpen) {
         NSLog(@"Failed to open URL in %@", self.bundleIdentifier);
+        return;
     }
+    // OpenHere terminates right after this returns, so wait for the launch or the URL can get lost.
+    // The completion handler runs on a background queue, so blocking here can't deadlock.
+    dispatch_semaphore_t launched = dispatch_semaphore_create(0);
+    [workspace openURLs:@[urlToOpen]
+   withApplicationAtURL:applicationURL
+          configuration:[NSWorkspaceOpenConfiguration configuration]
+      completionHandler:^(NSRunningApplication *application, NSError *error) {
+        if (error) {
+            NSLog(@"Failed to open URL in %@: %@", self.bundleIdentifier, error);
+        }
+        dispatch_semaphore_signal(launched);
+    }];
+    dispatch_semaphore_wait(launched, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
 }
 
 @end

@@ -17,6 +17,16 @@
 		49895C141D5F9CD500A7B5D5 /* BrowserManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49895C131D5F9CD500A7B5D5 /* BrowserManager.swift */; };
 		49B781B81DE8D00900A0875F /* SafariTechnologyPreview.m in Sources */ = {isa = PBXBuildFile; fileRef = 49B781B71DE8D00900A0875F /* SafariTechnologyPreview.m */; };
 		A10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000003 /* Sparkle */; };
+		A10000000000000000000006 /* AccessibilityPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* AccessibilityPermission.swift */; };
+		A10000000000000000000011 /* AXUIElementExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 495863E81D56462A008DD607 /* AXUIElementExtensions.swift */; };
+		A10000000000000000000012 /* UserDefaultsExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4964FFA11D566625002AE5FC /* UserDefaultsExtensions.swift */; };
+		A10000000000000000000013 /* BrowserManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49895C131D5F9CD500A7B5D5 /* BrowserManager.swift */; };
+		A10000000000000000000014 /* AccessibilityPermission.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* AccessibilityPermission.swift */; };
+		A10000000000000000000015 /* Chrome.m in Sources */ = {isa = PBXBuildFile; fileRef = 49895C0B1D5F9C6D00A7B5D5 /* Chrome.m */; };
+		A10000000000000000000016 /* Safari.m in Sources */ = {isa = PBXBuildFile; fileRef = 49895C0E1D5F9C6D00A7B5D5 /* Safari.m */; };
+		A10000000000000000000017 /* SafariTechnologyPreview.m in Sources */ = {isa = PBXBuildFile; fileRef = 49B781B71DE8D00900A0875F /* SafariTechnologyPreview.m */; };
+		A10000000000000000000018 /* BrowserManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000020 /* BrowserManagerTests.swift */; };
+		A10000000000000000000019 /* AccessibilityPermissionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000021 /* AccessibilityPermissionTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +50,10 @@
 		49B781B61DE8CFC000A0875F /* SafariTechnologyPreview.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SafariTechnologyPreview.h; sourceTree = "<group>"; };
 		49B781B71DE8D00900A0875F /* SafariTechnologyPreview.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SafariTechnologyPreview.m; sourceTree = "<group>"; };
 		A10000000000000000000004 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
+		A10000000000000000000005 /* AccessibilityPermission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityPermission.swift; sourceTree = "<group>"; };
+		A10000000000000000000020 /* BrowserManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserManagerTests.swift; sourceTree = "<group>"; };
+		A10000000000000000000021 /* AccessibilityPermissionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityPermissionTests.swift; sourceTree = "<group>"; };
+		A10000000000000000000022 /* OpenHereTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenHereTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,6 +73,7 @@
 			children = (
 				A10000000000000000000004 /* Signing.xcconfig */,
 				498763EE1D4D84E9001A6121 /* OpenHere */,
+				A10000000000000000000023 /* OpenHereTests */,
 				498763ED1D4D84E9001A6121 /* Products */,
 				49F05B88210A97CE0087B9E6 /* Resources */,
 			);
@@ -68,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				498763EC1D4D84E9001A6121 /* OpenHere.app */,
+				A10000000000000000000022 /* OpenHereTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,6 +93,7 @@
 			children = (
 				49B27FB61D51A9730094EE9C /* OpenHere-Bridging-Header.h */,
 				498763F61D4D84E9001A6121 /* Info.plist */,
+				A10000000000000000000005 /* AccessibilityPermission.swift */,
 				498763EF1D4D84E9001A6121 /* AppDelegate.swift */,
 				495863E81D56462A008DD607 /* AXUIElementExtensions.swift */,
 				49895C131D5F9CD500A7B5D5 /* BrowserManager.swift */,
@@ -113,6 +130,15 @@
 			path = OpenHere/Resources;
 			sourceTree = "<group>";
 		};
+		A10000000000000000000023 /* OpenHereTests */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000020 /* BrowserManagerTests.swift */,
+				A10000000000000000000021 /* AccessibilityPermissionTests.swift */,
+			);
+			path = OpenHereTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -136,6 +162,21 @@
 			productName = OpenHere;
 			productReference = 498763EC1D4D84E9001A6121 /* OpenHere.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000025 /* OpenHereTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000028 /* Build configuration list for PBXNativeTarget "OpenHereTests" */;
+			buildPhases = (
+				A10000000000000000000024 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenHereTests;
+			productName = OpenHereTests;
+			productReference = A10000000000000000000022 /* OpenHereTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -171,6 +212,7 @@
 			projectRoot = "";
 			targets = (
 				498763EB1D4D84E9001A6121 /* OpenHere */,
+				A10000000000000000000025 /* OpenHereTests */,
 			);
 		};
 /* End PBXProject section */
@@ -235,6 +277,23 @@
 				49895C111D5F9C6D00A7B5D5 /* Chrome.m in Sources */,
 				4964FFA21D566625002AE5FC /* UserDefaultsExtensions.swift in Sources */,
 				498763F01D4D84E9001A6121 /* AppDelegate.swift in Sources */,
+				A10000000000000000000006 /* AccessibilityPermission.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000024 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000011 /* AXUIElementExtensions.swift in Sources */,
+				A10000000000000000000012 /* UserDefaultsExtensions.swift in Sources */,
+				A10000000000000000000013 /* BrowserManager.swift in Sources */,
+				A10000000000000000000014 /* AccessibilityPermission.swift in Sources */,
+				A10000000000000000000015 /* Chrome.m in Sources */,
+				A10000000000000000000016 /* Safari.m in Sources */,
+				A10000000000000000000017 /* SafariTechnologyPreview.m in Sources */,
+				A10000000000000000000018 /* BrowserManagerTests.swift in Sources */,
+				A10000000000000000000019 /* AccessibilityPermissionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -403,6 +462,34 @@
 			};
 			name = Release;
 		};
+		A10000000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mssft.OpenHereTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "OpenHere/OpenHere-Bridging-Header.h";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mssft.OpenHereTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "OpenHere/OpenHere-Bridging-Header.h";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -420,6 +507,15 @@
 			buildConfigurations = (
 				498763FA1D4D84E9001A6121 /* Debug */,
 				498763FB1D4D84E9001A6121 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000028 /* Build configuration list for PBXNativeTarget "OpenHereTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000026 /* Debug */,
+				A10000000000000000000027 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
