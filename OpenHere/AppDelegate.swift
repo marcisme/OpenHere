@@ -154,14 +154,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func handleGetURLEvent(event: NSAppleEventDescriptor, withReplyEvent replyEvent: NSAppleEventDescriptor) {
         isOpeningURL = true
         if let urlAsString = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue {
-            browserManager.openURL(url: urlAsString)
-            guard browserManager.isAccessibilityEnabledForTargetBrowser else {
-                // without Accessibility every link opens in a new window: stay open and show the banner
-                isOpeningURL = false
-                return
-            }
-            NSRunningApplication.current.terminate()
+            open([urlAsString])
         }
+    }
+
+    // macOS also makes the default browser the default app for HTML files. Links don't end up here, see handleGetURLEvent.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        isOpeningURL = true
+        open(urls.map(\.absoluteString))
+    }
+
+    private func open(_ urls: [String]) {
+        urls.forEach(browserManager.openURL(url:))
+        guard browserManager.isAccessibilityEnabledForTargetBrowser else {
+            // without Accessibility every link opens in a new window: stay open and show the banner
+            isOpeningURL = false
+            return
+        }
+        NSRunningApplication.current.terminate()
     }
 
 }
