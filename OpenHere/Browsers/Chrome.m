@@ -76,11 +76,20 @@
 - (void)openURL:(NSString *)url {
     NSWorkspace* workspace = [NSWorkspace sharedWorkspace];
     NSURL* applicationURL = [workspace URLForApplicationWithBundleIdentifier:self.bundleIdentifier];
-    NSDictionary* options = @{NSWorkspaceLaunchConfigurationArguments: @[url]};
-    NSError* error;
-    if (![workspace launchApplicationAtURL:applicationURL options:0 configuration:options error:&error]) {
-        NSLog(@"Failed to launch Chrome: %@", error);
-    }
+    NSWorkspaceOpenConfiguration* configuration = [NSWorkspaceOpenConfiguration configuration];
+    configuration.arguments = @[url];
+    // OpenHere terminates right after this returns, so wait for the launch or the URL can get lost.
+    // The completion handler runs on a background queue, so blocking here can't deadlock.
+    dispatch_semaphore_t launched = dispatch_semaphore_create(0);
+    [workspace openApplicationAtURL:applicationURL
+                      configuration:configuration
+                  completionHandler:^(NSRunningApplication *application, NSError *error) {
+        if (error) {
+            NSLog(@"Failed to launch Chrome: %@", error);
+        }
+        dispatch_semaphore_signal(launched);
+    }];
+    dispatch_semaphore_wait(launched, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
 }
 
 @end

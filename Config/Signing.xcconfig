@@ -1,0 +1,5 @@
+// Set your own Apple development team in Config/Local.xcconfig (not checked in):
+//
+//     DEVELOPMENT_TEAM = XXXXXXXXXX
+//
+#include? "Local.xcconfig"

@@ -743,7 +743,7 @@
             </view>
             <point key="canvasLocation" x="139" y="33"/>
         </window>
-        <customObject id="6Be-35-5e6" customClass="SUUpdater"/>
+        <customObject id="6Be-35-5e6" customClass="SPUStandardUpdaterController"/>
         <userDefaultsController representsSharedInstance="YES" id="ZEu-IV-4zz"/>
     </objects>
 </document>

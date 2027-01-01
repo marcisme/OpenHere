@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+@preconcurrency import ApplicationServices
 
 struct BrowserDescription {
     let bundleIdentifier: String
@@ -17,9 +18,24 @@ struct BrowserDescription {
 
 class BrowserManager {
 
+    private let defaults: UserDefaults
+    private let supportedBrowsers: [String: Browser]
+    private let applicationURL: (String) -> URL?
+    private let isPermissionGranted: (String) -> Bool
+
+    init(defaults: UserDefaults = .standard,
+         supportedBrowsers: [String: Browser] = BrowserManager.defaultBrowsers,
+         applicationURL: @escaping (String) -> URL? = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) },
+         isPermissionGranted: @escaping (String) -> Bool = AccessibilityPermission.isGranted(forBrowser:)) {
+        self.defaults = defaults
+        self.supportedBrowsers = supportedBrowsers
+        self.applicationURL = applicationURL
+        self.isPermissionGranted = isPermissionGranted
+    }
+
     lazy var browserDescriptions: [BrowserDescription] = {
         return self.supportedBrowsers.keys.compactMap { bundleIdentifier -> BrowserDescription? in
-            guard let applicationURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else {
+            guard let applicationURL = self.applicationURL(bundleIdentifier) else {
                 return nil
             }
             let resourceValues = try! applicationURL.resourceValues(forKeys: [.effectiveIconKey, .nameKey])
@@ -31,8 +47,7 @@ class BrowserManager {
 
     private func isTargetBrowser(_ bundleIdentifier: String) -> Bool {
         if isDefaultBrowser {
-            // we *should* have a target browser, but not selecting one is better than crashing with a forced unwrap
-            return defaults.targetBrowserBundleIdentifier.map { bundleIdentifier == $0 } ?? false
+            return bundleIdentifier == targetBrowserBundleIdentifier
         } else {
             return bundleIdentifier == defaultBrowserBundleIdentifier
         }
@@ -42,9 +57,23 @@ class BrowserManager {
         return defaultBrowserBundleIdentifier == Bundle.main.bundleIdentifier!
     }
 
-    var isAccessibilityEnabled: Bool {
-        let options: NSDictionary = [String(kAXTrustedCheckOptionPrompt.takeUnretainedValue()): true]
-        return AXIsProcessTrustedWithOptions(options)
+    // The saved browser can be missing or uninstalled, for example if OpenHere was made the default browser in
+    // System Settings. Fall back to an installed browser, so links don't get lost.
+    var targetBrowserBundleIdentifier: String {
+        if let saved = defaults.targetBrowserBundleIdentifier, supportedBrowsers[saved] != nil, applicationURL(saved) != nil {
+            return saved
+        }
+        let installed = supportedBrowsers.keys.filter { applicationURL($0) != nil }.sorted()
+        return installed.contains(BBI.safari) ? BBI.safari : installed.first ?? BBI.safari
+    }
+
+    func isAccessibilityEnabled(forBrowserAt index: Int) -> Bool {
+        guard browserDescriptions.indices.contains(index) else { return isAccessibilityEnabledForTargetBrowser }
+        return isPermissionGranted(browserDescriptions[index].bundleIdentifier)
+    }
+
+    var isAccessibilityEnabledForTargetBrowser: Bool {
+        return isPermissionGranted(targetBrowserBundleIdentifier)
     }
 
     private struct BrowserBundleIdentifier {
@@ -55,11 +84,11 @@ class BrowserManager {
 
     private typealias BBI = BrowserBundleIdentifier
 
-    private let supportedBrowsers: [String:Browser] = [
+    static var defaultBrowsers: [String: Browser] { [
         BBI.safariTechnologyPreview: SafariTechnologyPreview(bundleIdentifier: BBI.safariTechnologyPreview),
         BBI.safari: Safari(bundleIdentifier: BBI.safari),
         BBI.chrome: Chrome(bundleIdentifier: BBI.chrome)
-    ]
+    ] }
 
     private lazy var defaultBrowserBundleIdentifier: String = {
         let url = NSWorkspace.shared.urlForApplication(toOpen: URL(string: "http:")!)!
@@ -67,19 +96,19 @@ class BrowserManager {
         return bundle.bundleIdentifier!
     }()
 
-    private let defaults = UserDefaults.standard
-
     func setDefaultBrowser() {
         LSSetDefaultHandlerForURLScheme("http" as CFString, Bundle.main.bundleIdentifier! as CFString)
     }
 
     func setTargetBrowser(index: Int) {
-        defaults.targetBrowserBundleIdentifier = Array(supportedBrowsers.keys)[index]
+        guard browserDescriptions.indices.contains(index) else { return }
+        defaults.targetBrowserBundleIdentifier = browserDescriptions[index].bundleIdentifier
     }
 
     func openURL(url: String) {
-        let pid = NSRunningApplication.runningApplications(withBundleIdentifier: defaults.targetBrowserBundleIdentifier!).first?.processIdentifier
-        let browser = supportedBrowsers[defaults.targetBrowserBundleIdentifier!]
+        let target = targetBrowserBundleIdentifier
+        let pid = NSRunningApplication.runningApplications(withBundleIdentifier: target).first?.processIdentifier
+        let browser = supportedBrowsers[target]
 
         defer { defaults.timeOfLastActivation = Date() }
 
